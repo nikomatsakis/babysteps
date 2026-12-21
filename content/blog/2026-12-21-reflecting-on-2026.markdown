@@ -9,7 +9,7 @@ I expect 2027 to be a pivotal year for Rust. Right now, things are looking good:
 
 [^trifecta]: [Called it.](https://smallcultfollowing.com/babysteps/blog/2025/07/31/rs-py-ts-trifecta/)
 
-Many aspects of Rust's design are a [great fit for agentic development][adr]; but we've also got baggage we need to shed. This post goes through the three things that I think are driving Rust's successor: knobs, abstractions, and community[^refinment]. For each one, I talk about what Rust does right, and outline a "north star" for how I think we could do better. In follow-up posts I plan to through some specific proposals for how to bring those north stars about.
+Many aspects of Rust's design are a [great fit for agentic development][adr]; but we've also got baggage we need to shed. This post goes through the three things that I think are driving Rust's successor: knobs, abstractions, and community[^refinement]. For each one, I talk about what Rust does right, and outline a "north star" for how I think we could do better. In follow-up posts I plan to through some specific proposals for how to bring those north stars about.
 
 [^refinement]: This is a refinement on my [previous formulation of "knobs and guardrails"][adr]. Abstractions subsumes guardrails, since in my mind a guardrail is just one kind of abstraction, and it adds the human element of community, which I overlooked but which is critical.
 
