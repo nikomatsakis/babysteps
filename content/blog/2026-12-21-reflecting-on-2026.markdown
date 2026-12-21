@@ -58,7 +58,7 @@ If you've used Rust, you've probably felt that come together. Writing a lambda h
 [axum-jwt-auth]: https://crates.io/crates/axum-jwt-auth
 -->
 
-*So what can Rust do better?* To start, we need to raise the bar on safety. The time has come to eliminate the idea of "unsafe code".[^rattle] By this I don't mean removing the `unsafe` keyword. I mean rather making it possible to statically prove that your unsafe code can never "go wrong". **We want to build a world where there is no such thing as *unsafe code*, there is just a gradient of effort.** Most code just uses the Rust type system[^pf] but when necessary you (or your agent) can go "off road" and write low-level code, so long as you can prove it is safe.
+*So what can Rust do better?* To start, we need to raise the bar on safety. The time has come to eliminate the idea of "unsafe code".[^rattle] By this I don't mean removing the `unsafe` keyword. I mean rather making it possible to statically prove that your unsafe code can never "go wrong". **We want to build a world where there is no such thing as *unsafe code*, there is just a gradient of effort.** Most code just uses the Rust type system but when necessary you (or your agent) can go "off road" and write low-level code, so long as you can prove it is safe.
 
 [^rattle]: As I was writing this post, Anthropic published [rattle](https://github.com/anthropics/rattle), a super exciting language that demonstrates what is posible here.
 
