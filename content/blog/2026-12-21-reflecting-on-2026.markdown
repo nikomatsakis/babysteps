@@ -23,7 +23,7 @@ By *knobs* I mean the ability to take fine-grained control over performance. C++
 
 Last year we made big progress on a historical weak point, observability tooling (particularly for async applications). [Dial9](https://github.com/dial9-rs/dial9) and its associated agent skills make it pretty easy to profile and optimize (at least on Linux...).
 
-*So how could we do better here?* Ironically, I think the biggest impact would be making it easier to optimize less. Much of how Rust currently works is geared towards producing maximally efficient executables, but that costs compilation time. **We should think outside the box for ways to radically improve iteration time and enable distributed builds.**
+*So how could we do better here?* Ironically, I think the biggest impact would be making it easier to optimize less. Much of how Rust currently works is geared towards producing maximally efficient executables, but that costs compilation time. **We should think outsized the box for ways to radically improve iteration time and enable distributed builds.**
 
 ## Abstractions, particularly *safe* abstractions: raising the level of discussion
 
