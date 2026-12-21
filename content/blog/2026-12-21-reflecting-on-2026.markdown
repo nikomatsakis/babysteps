@@ -23,7 +23,7 @@ By *knobs* I mean the ability to take fine-grained control over performance. C++
 
 Last year we made big progress on a historical weak point, observability tooling (particularly for async applications). [Dial9](https://github.com/dial9-rs/dial9) and its associated agent skills make it pretty easy to profile and optimize (at least on Linux...).
 
-*So how could we do better here?* Ironically, I think the biggest impact would be making it easier to optimize less. Much of how Rust currently works is geared towards producing maximally efficient executables, but that costs compilation time. **We should think outsized the box for ways to radically improve iteration time and enable distributed builds.**
+*So how could we do better here?* Ironically, I think the biggest impact would be making it easier to optimize less. Much of how Rust currently works is geared towards producing maximally efficient executables, but that costs compilation time. **We should think outside the box for ways to radically improve iteration time and enable distributed builds.**
 
 ## Abstractions, particularly *safe* abstractions: raising the level of discussion
 
@@ -47,7 +47,7 @@ By *abstractions* I mean anything that lets you "package up" a complex thing and
 
 [^practical]: Our North Star is that there is nothing special about the Rust standard library. In practice, though, the Rust standard library makes use of unstable features of Rust that nobody else can use, which allows us to achieve stability without stagnation -- letting us ship specific things before we know how to generalize them. I think another of Rust's good qualities, one we share with C++, is *pragmatism over purity*.
 
-I've heard people say that AI makes abstractions outdated. *"Why get a library from crates.io when you can just have the AI recreate it?"* This assumes that the purpose of a crate is just to "save effort", but saving effort is just a small part of what an abstraction offers. **Well-designed abstractions are the bricks in the (at times teetering) tower of modern computing.** They let you operate at a higher-level, so that a small amount of effort yields outside results. When built right, they not only *hide* detail, they make it irrelevant, nudging you towards effective patterns and helping you avoid pitfalls.
+I've heard people say that AI makes abstractions outdated. *"Why get a library from crates.io when you can just have the AI recreate it?"* This assumes that the purpose of a crate is just to "save effort", but saving effort is just a small part of what an abstraction offers. **Well-designed abstractions are the bricks in the (at times teetering) tower of modern computing.** They let you operate at a higher-level, so that a small amount of effort yields outsized results. When built right, they not only *hide* detail, they make it irrelevant, nudging you towards effective patterns and helping you avoid pitfalls.
 
 <!--
 If you've used Rust, you've probably felt that come together. Writing a lambda handler in [axum], for example, you don't need to think about serialization and deserialization at all, or the perils of malformed data. You just define the struct with the arguments you want and derive [serde]. And crates like [axum-login][] or [axum-jwt-auth][] can handle subtle issues like managing authentication and authorization.
