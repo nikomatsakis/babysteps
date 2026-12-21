@@ -31,7 +31,9 @@ By *abstractions* I mean anything that lets you "package up" a complex thing and
 
 [wycats]: https://x.com/wycats
 
-[^lang]: I think it's in this area where you can see how Rust has incorporated ideas from across the language spectrum, ranging from academic research and functional languages to mainstream, object-oriented languages and even to dynamic "scripting" languages like Ruby. Pretty cool. 
+[^lang]: I think it's in this area where you can see how Rust has incorporated ideas from across the language spectrum, ranging from academic research and functional languages to mainstream, object-oriented languages and even to dynamic "scripting" languages like Ruby. Pretty cool.
+
+[^cpp]: Destructors and the idea of ["RAII"](https://en.wikipedia.org/wiki/Resource_acquisition_is_initialization) came, of course, from C++.
 
 [^OO]: Encapsulation has no single origin, but I credit Rust's mechanisms to Barbara Liskov's notion of abstract data types and the [CLU programming language](https://en.wikipedia.org/wiki/CLU_(programming_language)).
 
@@ -94,7 +96,7 @@ One side effect of Rust's community is that crates.io has a lot of the fastest, 
 
 [^domain]: Well, Rust has a great collection of libraries *within certain domains*. Python of course has the best collection of data science libraries, and it's no accident that people are building their code there. And Lean's mathlib is the world's premiere collection of mechanized math theorems and, lo and behold, it is quickly becoming *the* tool for theorem proving.
 
-**So what can we do better here?** Top priority is improving our ability to fund and support maintainers. We've made real strides in 2026: between the [RustNL Maintainer Team](https://rustnl.org/maintainers/) and the [Rust Foundation Maintainer Fund](https://rustfoundation.org/media/announcing-the-rust-foundation-maintainers-fund/), we've finally built a working funnel where companies adopting Rust can support Rust maintainers. And with [Rust project goals](https://goals.rust-lang.org/) becoming more and more widely used, we have a clear pipeline by which people and companies can [fund specific projects](https://goals.rust-lang.org/2026/funding.html) of interest to them. The challenge for 2027 will be to nurture and grow these promising starts into robust programs.
+*So what can we do better here?* Top priority is improving our ability to fund and support maintainers. We've made real strides in 2026: between the [RustNL Maintainer Team](https://rustnl.org/maintainers/) and the [Rust Foundation Maintainer Fund](https://rustfoundation.org/media/announcing-the-rust-foundation-maintainers-fund/), we've finally built a working funnel where companies adopting Rust can support Rust maintainers. And with [Rust project goals](https://goals.rust-lang.org/) becoming more and more widely used, we have a clear pipeline by which people and companies can [fund specific projects](https://goals.rust-lang.org/2026/funding.html) of interest to them. The challenge for 2027 will be to nurture and grow these promising starts into robust programs.
 
 But this brings up a secondary concern. I believe the Rust community has over-rotated on consensus in its decision making and that it's costing us. I want to see us being ambitious and [daring to ask for more](https://smallcultfollowing.com/babysteps/blog/2022/02/09/dare-to-ask-for-more-rust2024/). I want to see us embody [ownership in our decision making](https://smallcultfollowing.com/babysteps/blog/2024/04/05/ownership-in-rust/), not just in our type system. This is tough. It's easy to say "we should delegate more!" but it's tough to let someone make a decision you disagree with. But I think if we can't do it, what we're going to see is that smaller, newer groups are going to outmaneuver and outinnovate Rust.[^bad]
 
