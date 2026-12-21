@@ -1,0 +1,106 @@
+---
+title: "2027 will be a pivotal year for Rust"
+date: 2026-12-21T16:38:15+01:00
+series: rust2027
+---
+
+I expect 2027 to be a pivotal year for Rust. Right now, things are looking good: [Rust displaced JavaScript as the #3 most popular language in Github PRs](https://guenhter.github.io/githubstats/), second to TypeScript and Python[^trifecta]. Rust is [booming at Meta](https://x.com/dtolnay/status/2087229652293337160), and within Amazon, [AI-powered Rust rewrites are helping to save resources and increase reliability](https://medium.com/code-systems/amazon-uses-ai-to-rewrite-java-in-rust-and-cut-resource-usage-609c43c70d99).
+
+[^trifecta]: [Called it.](https://smallcultfollowing.com/babysteps/blog/2025/07/31/rs-py-ts-trifecta/)
+
+Many aspects of Rust's design are a [great fit for agentic development][adr]; but we've also got baggage we need to shed. This post goes through the three things that I think are driving Rust's successor: knobs, abstractions, and community[^refinment]. For each one, I talk about what Rust does right, and outline a "north star" for how I think we could do better. In follow-up posts I plan to through some specific proposals for how to bring those north stars about.
+
+[^refinement]: This is a refinement on my [previous formulation of "knobs and guardrails"][adr]. Abstractions subsumes guardrails, since in my mind a guardrail is just one kind of abstraction, and it adds the human element of community, which I overlooked but which is critical.
+
+[adr]: https://smallcultfollowing.com/babysteps/blog/2026/10/14/agentic-dev-and-rust/
+
+<!-- more -->
+
+## Knobs: tuning performance
+
+By *knobs* I mean the ability to take fine-grained control over performance. C++ paved the way here, showing how to build *zero-cost abstractions*. In Ye Olde Days of "artesinal coding", the performance gain was not necessarily worth the resulting language complexity (e.g., choosing `Rc` vs `Arc`). But with agents, it's a much easier call. If it takes about the same time to write the code, why *not* choose the language that's going to run faster?
+
+Last year we made big progress on a historical weak point, observability tooling (particularly for async applications). [Dial9](https://github.com/dial9-rs/dial9) and its associated agent skills make it pretty easy to profile and optimize (at least on Linux...).
+
+*So how could we do better here?* Ironically, I think the biggest impact would be making it easier to optimize less. Much of how Rust currently works is geared towards producing maximally efficient executables, but that costs compilation time. **We should think outside the box for ways to radically improve iteration time and enable distributed builds.**
+
+## Abstractions, particularly *safe* abstractions: raising the level of discussion
+
+By *abstractions* I mean anything that lets you "package up" a complex thing and think about it in a simpler way. Rust offers a particularly powerful set of tools for building abstractions.[^lang] Privacy and encapsulation[^OO] let you hide details, but ownership and borrowing[^linear], combined with traits[^func] and destructors[^cpp], let you also enforce more complex usage patterns. As [wycats][] memorably wrote years ago, [Rust means never having to close a socket](https://blog.skylight.io/rust-means-never-having-to-close-a-socket/). On top of that, procedural macros and custom derive[^scheme] eliminate much of the boilerplate required to "glue" code together, and cargo and crates.io[^npm] let you distribute these abstractions conveniently. Perhaps most importantly, C++ gave us the inspiration to be a "library language", one that "supports user-defined types as well as built-in types"[^practical].
+
+[wycats]: https://x.com/wycats
+
+[^lang]: I think it's in this area where you can see how Rust has incorporated ideas from across the language spectrum, ranging from academic research and functional languages to mainstream, object-oriented languages and even to dynamic "scripting" languages like Ruby. Pretty cool. 
+
+[^OO]: Encapsulation has no single origin, but I credit Rust's mechanisms to Barbara Liskov's notion of abstract data types and the [CLU programming language](https://en.wikipedia.org/wiki/CLU_(programming_language)).
+
+[^linear]: Combining strands like Wadler's [Linear Types Can Change The World](https://www.researchgate.net/profile/Philip-Wadler/publication/2429119_Linear_Types_Can_Change_the_World/links/6410b420315dfb4cce7cf9bc/Linear-Types-Can-Change-the-World.pdf) and, more directly, the work into ownership types that has been developed by numerous researchers over the years, with much of the key work being published at the [IWACO workshop](https://conf.researchr.org/series/iwaco). I myself found [SafeJava](https://dspace.mit.edu/entities/publication/956f1374-301f-48fc-813e-d72ab2ac2843) to be a particularly inspirational work here, as it integrated ownership concepts in a very familiar feeling package. 
+
+[^func]: Traits were explicitly inspired by Haskell's type classes, though also by work like Gilad Bracha's [mixins from Jigsaw](https://bracha.org/jigsaw.pdf).
+
+[^scheme]: Rust's approach to macros is most directly influenced by Lisp, Scheme, and especially Racket, which remains the coolest environment for building out your own embedded DSL.
+
+[^npm]: Cargo of course incorporated lessons learned from npm and Ruby Gems.
+
+[^practical]: Our North Star is that there is nothing special about the Rust standard library. In practice, though, the Rust standard library makes use of unstable features of Rust that nobody else can use, which allows us to achieve stability without stagnation -- letting us ship specific things before we know how to generalize them. I think another of Rust's good qualities, one we share with C++, is *pragmatism over purity*.
+
+I've heard people say that AI makes abstractions outdated. *"Why get a library from crates.io when you can just have the AI recreate it?"* This assumes that the purpose of a crate is just to "save effort", but saving effort is just a small part of what an abstraction offers. **Well-designed abstractions are the bricks in the (at times teetering) tower of modern computing.** They let you operate at a higher-level, so that a small amount of effort yields outside results. When built right, they not only *hide* detail, they make it irrelevant, nudging you towards effective patterns and helping you avoid pitfalls.
+
+<!--
+If you've used Rust, you've probably felt that come together. Writing a lambda handler in [axum], for example, you don't need to think about serialization and deserialization at all, or the perils of malformed data. You just define the struct with the arguments you want and derive [serde]. And crates like [axum-login][] or [axum-jwt-auth][] can handle subtle issues like managing authentication and authorization.
+
+[axum]: https://crates.io/crates/axum
+[serde]: https://crates.io/crates/serde
+[axum-login]: https://crates.io/crates/axum-login
+[axum-jwt-auth]: https://crates.io/crates/axum-jwt-auth
+-->
+
+*So what can Rust do better?* To start, we need to raise the bar on safety. The time has come to eliminate the idea of "unsafe code".[^rattle] By this I don't mean removing the `unsafe` keyword. I mean rather making it possible to statically prove that your unsafe code can never "go wrong". **We want to build a world where there is no such thing as *unsafe code*, there is just a gradient of effort.** Most code just uses the Rust type system[^pf] but when necessary you (or your agent) can go "off road" and write low-level code, so long as you can prove it is safe.
+
+[^rattle]: As I was writing this post, Anthropic published [rattle](https://github.com/anthropics/rattle), a super exciting language that demonstrates what is posible here.
+
+You can already do this today using tools like [Verus][], [Aeneas][], or [Anneal][]: heck, we've even got an [ongoing contest to verify many aspects of the Rust standard library using these tools](https://model-checking.github.io/verify-rust-std/)! The catch though is that this requires opting in to unstable, experimental workflows. What I would like to see is an extensible compiler API that lets people adopt the proof tool of their choice with no fuss.[^why]
+
+[^why]: Why let people adopt the tool of their choice, rather than blessing one? I don't think we know yet what the right tool is, for starters, but also I believe it is better to try not to couple things if we don't have to. I also think different libraries will require different logics and will benefit from the ability to pick different provers.
+
+[Verus]: https://github.com/verus-lang/verus
+
+[Aeneas]: https://github.com/AeneasVerif/aeneas
+
+[Anneal]: https://github.com/google/anneal
+
+In fact, provers are just the start. I think we should open up all parts of the Rust compiler (and packaging) cycle to extension. I'd like to see libraries packages with custom lints and custom compiler backends. I'd like to see things like [cuda-oxide](https://github.com/NVIDIA/cuda-rust) or [hydro](https://hydro.run/) working on 100% stable Rust. I think we can get there!
+
+## Community: harnesing diverse experiences
+
+What's made Rust so great is not any individual's contribution, but the combined creativity of its community. We've made a point to be welcoming and inclusive from the start. I don't think we've always succeeded[^rvd], but I know that we've always *tried*, and I believe that has been a big part of our success.
+
+[^rvd]: One of the sobering, but not unexpected, parts of the Rust vision doc process was talking to people who felt *unwelcome* in Rust-land. Mostly this had to do with folks coming to Rust from blockchain, which is a controversial technology. What I noticed in particular was that most of the people who talked to me about feeling unwelcome were also coming from "developing" areas of the globe, like Africa, South America, or East Asia, where tech jobs can be relatively scarce and, often, concentrated in particular areas (like blockchain). And yet there's no denying that "tech is political" (now more than ever); the willingness of Rust maintainers to say so is part of what draws people to Rust as well. The ["paradox of tolerance"](https://en.wikipedia.org/wiki/Paradox_of_tolerance) is very real but the solution is not simple. I feel we in Rust-land need to think carefully about where we draw lines and where we embrace "live and let live". This is a topic way too big for a footnote, so I'll leave it here, but it's one that I'm keen to have genuine, heart-to-heart conversations on. I think this is going to be more and more important as Rust adoption grows.
+
+The importance of community is another lesson that I think, in this era of LLMs, is at times forgotten. Agentic development enables an individual to move much faster than before, sometimes substituting a team of agents for a bunch of troublesome humans. But I still firmly believe that [everybody has something to offer][ee]. We are still very early in exploring agentic development, and I am convinced that the more we can find ways to make it a *team effort*, rather than an individual quest, the more effective we will be.
+
+[ee]: https://smallcultfollowing.com/babysteps/blog/2026/04/21/symposium/#extensibility-because-everybody-has-something-to-offer
+
+One side effect of Rust's community is that crates.io has a lot of the fastest, best architected libraries around.[^domain] This is the result of building an inclusive community of developers who care about craftsmanship. The fact is that, in recent years, if you wanted to build a high quality, performant library, there was a good chance you were going to build it in Rust. From stalwarts like [regex][], [tokio][], [hyper][] to novel ideas like [timely dataflow][] or [egg][], an awfully high share of the "best in class" libraries out there are written in Rust. And that means that when you build your thing, you can take advantage of those people's creativity and effort.[^amazon]
+
+[regex]: https://crates.io/crates/regex
+[tokio]: https://crates.io/crates/tokio
+[hyper]: https://crates.io/crates/hyper
+[timely dataflow]: https://crates.io/crates/timely
+[egg]: https://crates.io/crates/egg
+
+[^amazon]: I've seen this play out at Amazon. A big factor in the success of one of the the early AI-based ports from Java to Rust was the fact that crates.io had a world-class geolocation library available, one that beat the pants off of the Java-based library the team had been using (and optimizing!) for years.
+
+[^domain]: Well, Rust has a great collection of libraries *within certain domains*. Python of course has the best collection of data science libraries, and it's no accident that people are building their code there. And Lean's mathlib is the world's premiere collection of mechanized math theorems and, lo and behold, it is quickly becoming *the* tool for theorem proving.
+
+**So what can we do better here?** Top priority is improving our ability to fund and support maintainers. We've made real strides in 2026: between the [RustNL Maintainer Team](https://rustnl.org/maintainers/) and the [Rust Foundation Maintainer Fund](https://rustfoundation.org/media/announcing-the-rust-foundation-maintainers-fund/), we've finally built a working funnel where companies adopting Rust can support Rust maintainers. And with [Rust project goals](https://goals.rust-lang.org/) becoming more and more widely used, we have a clear pipeline by which people and companies can [fund specific projects](https://goals.rust-lang.org/2026/funding.html) of interest to them. The challenge for 2027 will be to nurture and grow these promising starts into robust programs.
+
+But this brings up a secondary concern. I believe the Rust community has over-rotated on consensus in its decision making and that it's costing us. I want to see us being ambitious and [daring to ask for more](https://smallcultfollowing.com/babysteps/blog/2022/02/09/dare-to-ask-for-more-rust2024/). I want to see us embody [ownership in our decision making](https://smallcultfollowing.com/babysteps/blog/2024/04/05/ownership-in-rust/), not just in our type system. This is tough. It's easy to say "we should delegate more!" but it's tough to let someone make a decision you disagree with. But I think if we can't do it, what we're going to see is that smaller, newer groups are going to outmaneuver and outinnovate Rust.[^bad]
+
+[^bad]: You have to ask yourself, is that bad? I mean, I don't expect Rust to last forever. I think it's fine and good for there to be a Rust successor (heck, I've been working on [designing one](https://smallcultfollowing.com/babysteps/series/dada/) in my spare time!), and there is no doubt in my mind that a new language can be more nimble than Rust can ever be. At the same time, I really treasure the inclusive principles that the Rust community is founded on. I think if we can't adapt and find ways to move more decisively, what we tell future languages is that they should just have a BDFL and be done with it, or go for corporate ownership so that the company's org-chart can dictate the direction. And I still don't believe in those things either. I admire the way that Python moved from "the Guido era" to its current steering council, and I think that we within Rust need to be willing to makes changes like that.
+
+## Conclusion
+
+Not to jinx anything, nor to adopt an overly zero-sum mentality, but I think that, right now, it's ["Rust's game to lose"](https://www.quora.com/What-does-it-mean-when-its-someones-to-lose). Rust has done a lot of things right! There is work to be done but, if we can overcome these challenges, I expect Rust will continue to grow throughout 2027, cementing its place as the "go to" language for a wide range of applications.
+
+At the same time, I expect we'll be seeing new and exciting languages picking up steam. It's easier than ever to create a new language and even to build up a new ecosystem. It's going to be an exciting year!
