@@ -74,7 +74,7 @@ You can already do this today using tools like [Verus][], [Aeneas][], or [Anneal
 
 In fact, provers are just the start. I think we should open up all parts of the Rust compiler (and packaging) cycle to extension. I'd like to see libraries packages with custom lints and custom compiler backends. I'd like to see things like [cuda-oxide](https://github.com/NVIDIA/cuda-rust) or [hydro](https://hydro.run/) working on 100% stable Rust. I think we can get there!
 
-## Community: harnesing diverse experiences
+## Community: harnessing diverse experiences
 
 What's made Rust so great is not any individual's contribution, but the combined creativity of its community. We've made a point to be welcoming and inclusive from the start. I don't think we've always succeeded[^rvd], but I know that we've always *tried*, and I believe that has been a big part of our success.
 
