@@ -1,7 +1,8 @@
 ---
 title: "2027 will be a pivotal year for Rust"
 date: 2026-12-21T16:38:15+01:00
-series: rust2027
+series:
+- "rust2027"
 ---
 
 I expect 2027 to be a pivotal year for Rust. Right now, things are looking good: [Rust displaced JavaScript as the #3 most popular language in Github PRs](https://guenhter.github.io/githubstats/), second to TypeScript and Python[^trifecta]. Rust is [booming at Meta](https://x.com/dtolnay/status/2087229652293337160), and within Amazon, [AI-powered Rust rewrites are helping to save resources and increase reliability](https://medium.com/code-systems/amazon-uses-ai-to-rewrite-java-in-rust-and-cut-resource-usage-609c43c70d99).
