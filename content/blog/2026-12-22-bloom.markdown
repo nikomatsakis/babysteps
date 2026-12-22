@@ -5,6 +5,8 @@ date: 2026-12-22T20:10:10+01:00
 
 This post presents experimental ideas for a new project of mine, [**Bloom**](https://github.com/bloom-language/bloom). These ideas are very early: Bloom isn't yet something you can try out yourself, though I hope to have the first working prototype very soon. The idea is to create a new kind of programming language; I call it a **design language**, meant for use with agentic development.
 
+<!--more-->
+
 ## Bloom's goal: vibe coding without surprise
 
 > “What I wanted to do was to get away from programming as a kind of black art and make it possible for people who had problems to solve to write down their problems in a language that was natural to them.” — John Backus, creator of Fortran
