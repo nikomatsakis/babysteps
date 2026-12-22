@@ -245,6 +245,6 @@ I don't yet have a working prototype of Bloom and so obviously I haven't used Bl
 
 I don't see Bloom as replacing traditional programming languages but rather complementing them. I suspect Bloom would be part of an overall "software factory":
 
-1. A Bloom program lays out the *design* and is used to generate code and tests but also theorems that ought to be proven.
-2. Theorem provers and tests validate the correctness of the code.
-3. Profilers and feedback allow for optimization.
+* A Bloom program lays out the *design* and is used to generate code and tests but also theorems that ought to be proven.
+* Theorem provers and tests validate the correctness of the code.
+* Profilers and feedback allow for optimization.
