@@ -116,6 +116,12 @@ code {
   font-family: $mono-fonts;
 }
 
+// Preserve the SVG font metrics Mermaid uses to size its labels.
+pre.mermaid > svg {
+  font-family: var(--_ff, Arial, sans-serif);
+  font-size: var(--_fs, 16px);
+}
+
 pre {
   background-color: #ffffff;
   border: 1px solid #dddddd;

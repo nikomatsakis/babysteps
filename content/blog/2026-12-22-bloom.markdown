@@ -223,7 +223,7 @@ flowchart TD
     Agent -->|generates| Code
 
     Bloom -->|flora generates| Properties
-    Properties -->|tools or agent verify against| Code
+    Properties -->|"tools or agent&lt;br/&gt;verify against"| Code
 ```
 
 
