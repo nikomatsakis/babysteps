@@ -19,7 +19,7 @@ Many aspects of Rust's design are a [great fit for agentic development][adr]; bu
 
 ## Knobs: tuning performance
 
-By *knobs* I mean the ability to take fine-grained control over performance. C++ paved the way here, showing how to build *zero-cost abstractions*. In Ye Olde Days of "artesinal coding", the performance gain was not necessarily worth the resulting language complexity (e.g., choosing `Rc` vs `Arc`). But with agents, it's a much easier call. If it takes about the same time to write the code, why *not* choose the language that's going to run faster?
+By *knobs* I mean the ability to take fine-grained control over performance. C++ paved the way here, showing how to build *zero-cost abstractions*. In Ye Olde Days of "artisinal coding", the performance gain was not necessarily worth the resulting language complexity (e.g., choosing `Rc` vs `Arc`). But with agents, it's a much easier call. If it takes about the same time to write the code, why *not* choose the language that's going to run faster?
 
 Last year we made big progress on a historical weak point, observability tooling (particularly for async applications). [Dial9](https://github.com/dial9-rs/dial9) and its associated agent skills make it pretty easy to profile and optimize (at least on Linux...).
 
