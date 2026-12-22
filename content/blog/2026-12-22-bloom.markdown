@@ -3,7 +3,7 @@ title: "Bloom: a (wip) design language for agentic development"
 date: 2026-12-22T20:10:10+01:00
 ---
 
-This post presents experimental ideas for a new project of mine, [**Bloom**](https://github.com/bloom-language/bloom). These ideas are very early: Bloom isn't yet something you can try out yourself, though I hope to have the first working prototype very soon. The idea is to create a new kind of programming language; I call it a **design language**, meant for use with agentic development.
+This post presents experimental ideas for a new project of mine, [**Bloom**](https://github.com/bloom-language/bloom). These ideas are very early: Bloom isn't yet something you can try out yourself, though I hope to have the first working prototype very soon. The idea is to create a new kind of programming language, which I call a **design language**, for use with agentic development.
 
 <!--more-->
 
@@ -44,13 +44,13 @@ Lindsey's last sentence, about *specification*, is precisely the problem that Bl
 
 ## Bloom programs declare a subset of what must be true
 
-A Bloom (design) program consists of a series of *declarations*. Each *declaration* defines "things that must be true of the final artifact". Bloom programs are not required to specify all the details. The whole idea is that the agent will fill in the gaps for you. Rather, Bloom programs provide a way to be *as specific as you want to be*.
+A Bloom (design) program consists of a series of *declarations*. Each *declaration* defines "things that must be true of the final artifact". Bloom programs are not required to specify all the details. The whole idea is that the agent will fill in the gaps for you. This lets you be *as specific as you want to be*.
 
 Bloom declarations can take many forms. The simplest kind of declaration is a *named requirement*:
 
 ```bloom20261222
 req config {
-    ''The program must store the user's configuration.''
+  ''The program must store the user's configuration.''
 }
 ```
 
@@ -62,7 +62,7 @@ An *intent*, written `''foo''`, is a fundamental part of Bloom. Almost any part 
 
 Bloom doesn't have a fixed set of declarations. Instead, the idea is that everyone can create new kinds of declarations that are tailored to their needs. These declaration kinds are grouped into a Bloom plugin called a *flora*, which is kind of analogous to a set of Rust procedural macros or something. Bloom flora are packaged up and shipped as WebAssembly components.
 
-Bloom flora extend the Bloom language with new kinds of declarations. For example, Bloom itself ships with a `rust` flora that lets you specify specific aspects of your program in terms of their Rust representation. Here is a declaration from the `rust` flora that specifies details about the `Configuration` struct and its methods:
+Bloom flora extend the Bloom language with new kinds of declarations. For example, Bloom itself ships with a `rust` flora that lets you describe aspects of your program in terms of their Rust representation. Here is a declaration from the `rust` flora that specifies details about the `Configuration` struct and its methods:
 
 ```bloom20261222
 /// This Bloom declaration says that there must be a Rust
@@ -70,31 +70,31 @@ Bloom flora extend the Bloom language with new kinds of declarations. For exampl
 /// data should be in there.
 #[derive(serde::Serialize, serde::Deserialize)]
 pub struct Configuration {
-    /// Is telemetry enabled?  
-    ///
-    /// Default: true.
-    telemetry: bool,
+  /// Is telemetry enabled?
+  ///
+  /// Default: true.
+  telemetry: bool,
 
-    /// Mapping from directories to AWS account IDs.
-    /// Here we use an intent to avoid being too prescriptive about how
-    /// it is stored (BTreeMap? HashMap? Vector of pairs? whatever)
-    account_ids: ''map from directory paths to AWS account IDs'',
-    
-    /// You can even just specify the vague kind of data
-    /// and let the agent figure it out.
-    ''list of pending tasks''
+  /// Mapping from directories to AWS account IDs.
+  /// Here we use an intent to avoid being too prescriptive about how
+  /// it is stored (BTreeMap? HashMap? Vector of pairs? whatever)
+  account_ids: ''map from directory paths to AWS account IDs'',
+
+  /// You can even just specify the vague kind of data
+  /// and let the agent figure it out.
+  ''list of pending tasks''
 }
 
 /// Declares that there must be a method named `load`
 /// on the `Configuration` type.
 impl Configuration {
-    pub fn load() -> Self {
-        ''
-            Load and return the configuration from the user's home directory
-            if present. Otherwise, look in /etc. If neither location has a
-            configuration file, return Configuration::default().
-        ''
-    }
+  pub fn load() -> Self {
+    ''
+      Load and return the configuration from the user's home directory
+      if present. Otherwise, look in /etc. If neither location has a
+      configuration file, return Configuration::default().
+    ''
+  }
 }
 ```
 
@@ -108,15 +108,15 @@ Bloom declarations can be nested and combined. For example, another Bloom flora 
 
 ```bloom20261222
 impl Configuration {
-    pub fn load() -> Self {
-        flowchart {
-            home{"Configuration file in the user's home directory?"}
-            home -->|Yes| user_config["Load and return the user's configuration"]
-            home -->|No| system{"Configuration file in /etc?"}
-            system -->|Yes| system_config["Load and return the system configuration"]
-            system -->|No| defaults["Return Configuration::default()"]
-        }
+  pub fn load() -> Self {
+    flowchart {
+      home{"Configuration file in the user's home directory?"}
+      home -->|Yes| user_config["Load and return the user's configuration"]
+      home -->|No| system{"Configuration file in /etc?"}
+      system -->|Yes| system_config["Load and return the system configuration"]
+      system -->|No| defaults["Return Configuration::default()"]
     }
+  }
 }
 ```
 
@@ -127,8 +127,14 @@ So maybe you're wondering, "ok, I have a Bloom 'program', how do I 'run' it?" Th
 What you *can* do with a Bloom program is to use it as a *prompt* and ask an agent to build the corresponding program:
 
 ```mermaid
-flowchart LR
-    Bloom -- agent generates --> Code
+---
+config:
+  flowchart:
+    htmlLabels: false
+    rankSpacing: 70
+---
+flowchart TD
+    Bloom -->|agent generates| Code
 ```
 
 ## Floras provide skills
@@ -140,9 +146,9 @@ But sometimes there are finer points that are non-obvious. Consider the `struct 
 ```rust
 #[derive(Serialize, Deserialize)]
 pub struct Configuration {
-    telemetry: bool,
-    account_ids: HashMap<PathBuf, AwsAccountId>,
-    pending_tasks: Vec<PendingTask>,
+  telemetry: bool,
+  account_ids: HashMap<PathBuf, AwsAccountId>,
+  pending_tasks: Vec<PendingTask>,
 }
 ```
 
@@ -154,13 +160,13 @@ But it would likely *not* guess that Bloom requires that this struct be annotate
 // {bloom}`path/to/file.bloom:Configuration`
 #[derive(Serialize, Deserialize)]
 pub struct Configuration {
-    telemetry: bool,
-    account_ids: HashMap<PathBuf, AwsAccountId>,
-    pending_tasks: Vec<PendingTask>,
+  telemetry: bool,
+  account_ids: HashMap<PathBuf, AwsAccountId>,
+  pending_tasks: Vec<PendingTask>,
 }
 ```
 
-To help agents, the `rust` flora provides a skill that the agents can use that indicates:
+To help agents, the `rust` flora provides a skill that tells them:
 
 > When you author a Rust struct based on a Bloom declaration `S`, include a comment to link it to the Bloom code:
 >
@@ -172,11 +178,17 @@ To help agents, the `rust` flora provides a skill that the agents can use that i
 So the code generation diagram is more like:
 
 ```mermaid
-flowchart LR
-    Bloom -- flora\nprovides --> Skill["Skill(s)"]
-    Bloom -- read by --> Agent
-    Skill -- read by --> Agent
-    Agent -- generates --> Code
+---
+config:
+  flowchart:
+    htmlLabels: false
+    rankSpacing: 70
+---
+flowchart TD
+    Bloom -->|flora provides| Skill["Skill(s)"]
+    Bloom -->|read by| Agent
+    Skill -->|read by| Agent
+    Agent -->|generates| Code
 ```
 
 ## Your program = Bloom + code
@@ -198,14 +210,20 @@ The basic idea is that every Bloom declaration can be converted by its flora int
 [^notproof]: I want to be clear about something. Evidence files in Bloom are not necessarily proof that the design meets its requirements, but they are proof that the agent at least *thinks* the design meets its requirements. As the ["trust but verify"][tbv] post explains, an evidence file captures an agent's rationale behind a certain claim, allowing that rationale to be re-evaluated later. I do, however, expect that many design requirements will be translated into propositions that can be formally proven, but even then, the agent would likely create an evidence file indicating why it thinks that proposition captures your intent.
 
 ```mermaid
-flowchart LR
-    Bloom -- flora\nprovides --> Skill["Skill(s)"]
-    Bloom -- read by --> Agent
-    Skill -- read by --> Agent
-    Agent -- generates --> Code
+---
+config:
+  flowchart:
+    htmlLabels: false
+    rankSpacing: 70
+---
+flowchart TD
+    Bloom -->|flora provides| Skill["Skill(s)"]
+    Bloom -->|read by| Agent
+    Skill -->|read by| Agent
+    Agent -->|generates| Code
 
-    Bloom -- flora generates --> Properties
-    Properties -- tools or agent\nverify against --> Code
+    Bloom -->|flora generates| Properties
+    Properties -->|tools or agent verify against| Code
 ```
 
 

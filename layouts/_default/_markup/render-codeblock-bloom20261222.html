@@ -23,4 +23,5 @@
 {{- range $intents -}}
   {{- $highlighted = replace $highlighted (printf "&#34;%s&#34;" .placeholder) (htmlEscape .text) -}}
 {{- end -}}
+{{- $highlighted = replace $highlighted `class="language-rust"` `class="language-bloom20261222"` -}}
 {{- $highlighted | safeHTML -}}
