@@ -48,7 +48,7 @@ A Bloom (design) program consists of a series of *declarations*. Each *declarati
 
 Bloom declarations can take many forms. The simplest kind of declaration is a *named requirement*:
 
-```rust
+```bloom20261222
 req config {
     ''The program must store the user's configuration.''
 }
@@ -64,7 +64,7 @@ Bloom doesn't have a fixed set of declarations. Instead, the idea is that everyo
 
 Bloom flora extend the Bloom language with new kinds of declarations. For example, Bloom itself ships with a `rust` flora that lets you specify specific aspects of your program in terms of their Rust representation. Here is a declaration from the `rust` flora that specifies details about the `Configuration` struct and its methods:
 
-```rust
+```bloom20261222
 /// This Bloom declaration says that there must be a Rust
 /// `struct` named `Configuration`. It also says what kind of
 /// data should be in there.
@@ -106,7 +106,7 @@ Intents are an escape hatch to avoid writing out details we don't want to write 
 
 Bloom declarations can be nested and combined. For example, another Bloom flora is the `mermaid` flora, which lets you embed flowcharts and sequence diagrams into your Bloom programs. These flowcharts can be used anywhere that procedural code is expected. So we could rewrite `Configuration::load` as follows:
 
-```rust
+```bloom20261222
 impl Configuration {
     pub fn load() -> Self {
         flowchart {
@@ -221,7 +221,7 @@ Notice that some of these properties can be verified deterministically but other
 
 ## Coming next: working prototype
 
-I see Bloom as something like Knuth's dream of literate programming. You can write the *design* for your code at a high level, using the notation that feels most natural, whether that's mathematical formulae, sequence diagrams, or actual code. You can omit details that aren't that exciting or drill in as you wish.
+I see Bloom as something like Knuth's dream of [literate programming](https://en.wikipedia.org/wiki/Literate_programming). You can write the *design* for your code at a high level, using the notation that feels most natural, whether that's mathematical formulae, sequence diagrams, or actual code. You can omit details that aren't that exciting or drill in as you wish.
 
 I don't yet have a working prototype of Bloom and so obviously I haven't used Bloom in anger yet. But I'm pretty excited about it nonetheless, because it seems to scratch an itch I've been looking for -- some way for me to lay out the *important details* but not *all the details* of the program I'm trying to build.
 

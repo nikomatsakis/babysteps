@@ -1,0 +1,26 @@
+{{- /* Hide intent strings from the Rust lexer, then restore them as strings. */ -}}
+{{- $source := "" -}}
+{{- $intents := slice -}}
+{{- $tokens := findRE `(?s)//[^\n]*|/\*.*?\*/|r#+".*?"#+|r".*?"|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])'|''.*?''|.` .Inner -}}
+{{- range $tokens -}}
+  {{- if hasPrefix . "''" -}}
+    {{- $placeholder := printf "BLOOM_INTENT_%d_%s" (len $intents) (sha256 $.Inner) -}}
+    {{- /* Avoid colliding with text already present in the example. */ -}}
+    {{- range seq (add (len $.Inner) 1) -}}
+      {{- if strings.Contains $.Inner $placeholder -}}
+        {{- $placeholder = printf "%s_X" $placeholder -}}
+      {{- else -}}
+        {{- break -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $intents = $intents | append (dict "placeholder" $placeholder "text" .) -}}
+    {{- $source = printf "%s\"%s\"" $source $placeholder -}}
+  {{- else -}}
+    {{- $source = printf "%s%s" $source . -}}
+  {{- end -}}
+{{- end -}}
+{{- $highlighted := highlight $source "rust" "" -}}
+{{- range $intents -}}
+  {{- $highlighted = replace $highlighted (printf "&#34;%s&#34;" .placeholder) (htmlEscape .text) -}}
+{{- end -}}
+{{- $highlighted | safeHTML -}}
