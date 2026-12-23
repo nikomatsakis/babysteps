@@ -25,7 +25,7 @@ I think these two trends are both complementary and in tension. Complementary in
 
 ## What is an AnchorBook?
 
-OK, enough preamble, let me talk about AnchorBook! Kari is a good friend of mine at Amazon and she's built out a really neat system that I think can be seen as a design language. The system was originally developed within Amazon (there are over 100 anchorbooks in use now!) but she's also created an [open-source version](https://anchor-book.github.io/anchor-book/) that you can use today (in fact, I'm using it to build my bloom prototype!).
+OK, enough preamble, let me talk about AnchorBook! Kari is a good friend of mine at Amazon and she's built out a really neat system that I think can be seen as a design language. The system was originally developed within Amazon (there are over 200 anchorbooks in use now!) but she's also created an [open-source version](https://anchor-book.github.io/anchor-book/) that you can use today (in fact, I'm using it to build my bloom prototype!).
 
 ### Anchors capture what must be true
 
