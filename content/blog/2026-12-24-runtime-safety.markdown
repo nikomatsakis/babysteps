@@ -35,7 +35,7 @@ But the tradeoffs are different now. It's both *easier* to achieve runtime safet
 
 ## The end goal: all major libraries are runtime safe, and it is checked continuously
 
-As a starting goal, we want to have every widely used Rust library proven to be runtime safe. This begins with the standard library, but it would extend to things like Tokio and regex. What about a method like `slice::split_at`, which documents that it panics if you pass an index past the end? The library would prove that the method is panic-free for every index up to and including the length. A caller who wants the same guarantee would have to prove that its index falls in that range. Hopefully the process is easy enough that it just becomes the new normal. These would be properties that get checked in CI so that they remain valid for every PR.
+As a starting goal, we want to have every widely used Rust library proven to be runtime safe. This begins with the standard library, but it would extend to things like Tokio and regex. Hopefully the process is easy enough that it just becomes the new normal. These would be properties that get checked in CI so that they remain valid for every PR.
 
 To reach this goal, I think we need a few things:
 
@@ -48,7 +48,7 @@ To reach this goal, I think we need a few things:
 
 To help make things more concrete, I want to give examples based on Verus. Verus is a very powerful system with a well-rounded developer experience.
 
-Verus isn't the only tool around by a long shot! Off the top of my head, there's [Anneal][], [Creusot][], [Aeneas][], [Prusti][], [Kani][], and I'm sure I'm forgetting some. And of course I'd be remiss if I didn't mention Anthropic's [Rattle](https://github.com/anthropics/rattle), a "Rust-like, dependently-typed language". Unlike those tools, Rattle is a new programming language, albeit one that follows Rust closely. So you can't just grab libraries off of crates.io and use them. But it's pretty close to Rust, and I'm starting to dig into it more deeply to better understand what lessons it has to teach.
+Verus isn't the only tool around by a long shot! Off the top of my head, there's [Anneal][], [Creusot][], [Aeneas][], [Prusti][], [Kani][], and I'm sure I'm forgetting some. And of course I'd be remiss if I didn't mention Anthropic's [Rattle](https://github.com/anthropics/rattle), a "Rust-like, dependently-typed language". Unlike the tools I mentioned first, Rattle is a new programming language, albeit one that follows Rust closely. So you can't just grab libraries off of crates.io and use them. But it's pretty close to Rust, and I'm starting to dig into it more deeply to better understand what lessons it has to teach.
 
 
 [Verus]: https://verus-lang.github.io/verus/guide/
@@ -89,6 +89,8 @@ verus! {
         requires prev_reading <= 100,
         ensures reading <= 100,
     {
+        // FIXME: replace with a real thermometer reading,
+        // maxing out at 100
         if prev_reading == 100 { 100 } else { prev_reading + 1 }
     }
 
@@ -103,7 +105,18 @@ verus! {
 
 When Verus checks `read_temperature`, it gets to assume the `requires` clause. In the branch where we add one, the previous reading can be at most 99. That's enough to prove the addition fits in a `u32` and the result is at most 100, just as the `ensures` clause promises. The name `reading` in `-> (reading: u32)` lets us refer to that result in the contract.
 
-Now look at the same contract from the caller's side. `degrees_until_boiling` has to establish `read_temperature`'s precondition, which follows from its own `requires` clause. In exchange, it gets to use `reading <= 100` to prove the subtraction is safe. Try deleting the `ensures` line and Verus flags `100 - reading` as a possible underflow. We could swap in a real thermometer tomorrow and the caller's proof would still work as long as the new implementation meets that contract.
+Now look at the same contract from the caller's side. `degrees_until_boiling` has to establish `read_temperature`'s precondition, which follows from its own `requires` clause. In exchange, it gets to use `reading <= 100` to prove the subtraction is safe. Try deleting the `ensures` line and Verus flags `100 - reading` as a possible underflow:
+
+```text
+error: possible arithmetic underflow/overflow
+  --> thermometer.rs:16:9
+   |
+16 |         100 - reading
+   |         ^^^^^^^^^^^^^
+
+verification results:: 1 verified, 1 errors
+error: aborting due to 1 previous error
+```
 
 ### Contracts on types
 
@@ -173,6 +186,10 @@ Verus already ships with `vstd`, its verification library, which supplies contra
 I'd like those contracts to live alongside the implementations in Rust itself, starting with `core` and eventually covering `std`, so we can check them when the code changes. The [verify-rust-std project](https://model-checking.github.io/verify-rust-std/) has been paving the way towards this. The cool thing is that this means many of the promises made in doc comments go from random English text into actual, formalized constructs.
 
 [split-at]: https://github.com/verus-lang/verus/blob/7c69201dc9760da87be2306d74fc2f281a4fbf50/source/vstd/std_specs/slice.rs#L622-L629
+
+### We ought to optimize
+
+One of the intriguing things is that we can use the fact that we know contracts hold to do optimizations. For example, if you know the user is building with Verus at each step, you could remove bounds checks, eliminate overflow checks, remove assertions, and so forth. This is a small win, but it's also the kind of small win that can unlock other *big wins*. Each, removing overflow checks may enable vectorization.
 
 ## Two big approaches
 
